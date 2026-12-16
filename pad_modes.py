@@ -140,6 +140,13 @@ class SessionMode(PadMode):
             slot.fire()
         else:
             track.stop_all_clips()
+        if settings.DEBUG_MIDI:
+            try:
+                h.log('session fire: track=%s scene=%d has_clip=%s triggered=%s playing_slot=%s' % (
+                    track.name, scene_index + 1, slot.has_clip, slot.is_triggered,
+                    track.playing_slot_index + 1))
+            except Exception:
+                pass
         if settings.SELECT_TRACK_ON_LAUNCH:
             try:
                 song.view.selected_track = track

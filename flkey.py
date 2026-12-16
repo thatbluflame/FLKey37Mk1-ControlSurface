@@ -120,6 +120,10 @@ class FLkey(ControlSurface):
         self._bank_cache = None
         self._suppress_pot_notify = False
         self._scale_state = None
+        self._prof = {}
+        self._prof_last = 0.0
+        self._prof_prev_tick = None
+        self._prof_gap_max = 0.0
 
         with self.component_guard():
             self._create_controls()
@@ -457,6 +461,9 @@ class FLkey(ControlSurface):
         self._switch_pad_mode(mode)
 
     def _on_pad(self, layout, index, value):
+        if settings.DEBUG_MIDI:
+            self.log('pad in: layout=%s pad=%d vel=%d mode=%s owns=%s shift=%s' % (
+                layout, index + 1, value, self._pad_mode_name, self._pad_mode.owns_pads, self._shift))
         if MODE_TO_PAD_LAYOUT.get(self._pad_mode_name) != layout or not self._pad_mode.owns_pads:
             return
         try:
@@ -1077,12 +1084,44 @@ class FLkey(ControlSurface):
 
     # ------------------------------------------------------------------- tick --
     def update_display(self):
+        start = time.perf_counter()
         super(FLkey, self).update_display()
         self._tick += 1
+        self._prof_last = start
         try:
             self._update()
         except Exception:
             self._log_error_once('update')
+        if settings.DEBUG_MIDI:
+            self._mark('total', start)
+            self._prof_report(start)
+
+    # ---------------------------------------------------------- profiling --
+    def _mark(self, name, since=None):
+        """DEBUG_MIDI only: time spent since the previous mark."""
+        if not settings.DEBUG_MIDI:
+            return
+        now = time.perf_counter()
+        t0 = since if since is not None else self._prof_last
+        stats = self._prof.setdefault(name, [0.0, 0.0, 0])
+        d = (now - t0) * 1000.0
+        stats[0] += d
+        stats[1] = max(stats[1], d)
+        stats[2] += 1
+        if since is None:
+            self._prof_last = now
+
+    def _prof_report(self, start):
+        if self._prof_prev_tick is not None:
+            gap = (start - self._prof_prev_tick) * 1000.0
+            self._prof_gap_max = max(self._prof_gap_max, gap)
+        self._prof_prev_tick = start
+        if self._tick % 50:
+            return
+        parts = ['%s avg %.1f max %.1f' % (k, v[0] / max(1, v[2]), v[1]) for k, v in sorted(self._prof.items())]
+        self.log('timing ms (50 ticks): max gap between ticks %.0f | %s' % (self._prof_gap_max, ' | '.join(parts)))
+        self._prof = {}
+        self._prof_gap_max = 0.0
 
     def _update(self):
         song = self.song()
@@ -1113,6 +1152,7 @@ class FLkey(ControlSurface):
 
         self._push_scale_to_keyboard()
 
+        self._mark('selection')
         # tempo to keyboard
         if settings.SEND_TEMPO_TO_KEYBOARD:
             tempo = int(round(song.tempo))
@@ -1120,6 +1160,7 @@ class FLkey(ControlSurface):
                 self._last_tempo = tempo
                 self._send_sysex((consts.TEMPO_COMMAND, (tempo >> 7) & 0x7F, tempo & 0x7F))
 
+        self._mark('scale_tempo')
         # session ring
         highlight = (self.track_offset, self.scene_offset)
         if highlight != self._last_highlight:
@@ -1129,6 +1170,7 @@ class FLkey(ControlSurface):
             except Exception:
                 pass
 
+        self._mark('session_ring')
         # hold-to-repeat
         for name, since in list(self._held.items()):
             if name in REPEATABLE and self._tick - since >= settings.REPEAT_DELAY_TICKS:
@@ -1137,6 +1179,7 @@ class FLkey(ControlSurface):
                 except Exception:
                     self._log_error_once('repeat %s' % name)
 
+        self._mark('repeat')
         # pads
         mode = self._pad_mode
         mode.update()
@@ -1149,15 +1192,19 @@ class FLkey(ControlSurface):
                     for note, spec in zip(notes, specs):
                         self._set_led(consts.LED_TARGET_NOTE, note, spec)
 
+        self._mark('pads')
         # pots & faders
         self.refresh_pot_capture()
         self._update_pots()
         self._update_faders()
 
+        self._mark('pots_faders')
         # button LEDs
         self._button_leds()
         self._fader_button_leds()
+        self._mark('button_leds')
         self._flush_leds()
+        self._mark('flush')
 
     def _button_leds(self):
         song = self.song()

@@ -1,9 +1,8 @@
 # ---------------------------------------------------------------------------
 #  FLkey for Ableton Live - user settings
 #
-#  Edit the values below, save, then reload the script in Live
-#  (Settings > Link, Tempo & MIDI: set Control Surface to None, then back to
-#  FLKey - or just restart Live).
+#  Edit the values below, save, then quit and reopen Live. (Switching the
+#  Control Surface off and on does not reload changed files.)
 # ---------------------------------------------------------------------------
 
 # Make the selected track play from the keyboard automatically (like Push).

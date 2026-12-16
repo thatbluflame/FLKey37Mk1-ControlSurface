@@ -22,7 +22,7 @@ MIDI Ports list:
 
 Track input on your instrument tracks: **All Ins** (the default).
 
-To reload after editing `settings.py`, set Control Surface to *None* and then back to *FLKey*.
+After editing any script file, including `settings.py`, **quit and reopen Live**. Switching the Control Surface off and on doesn't reload changed files.
 
 ---
 
@@ -94,6 +94,9 @@ there's another bank / send / scene that way.
 
 - Nothing responds: check that Input/Output are the **MIDIIN2 / MIDIOUT2** ports.
 - Instrument pads light but make no sound: turn **Track ON** for `MIDIIN2 (FLkey MIDI)`.
+- Pads launch clips late, only on the beat, or need several taps: **Note Repeat is on**. The FLkey then
+  holds every pad press until the next repeat step (it affects clip launching too). Press Note Repeat
+  so its light goes off.
 - Errors go to Live's `Log.txt` (`%APPDATA%\Ableton\Live 12.x\Preferences\Log.txt`), with lines
-  starting `FLkey:`. Set `DEBUG_MIDI = True` in `settings.py` to log every unmapped message.
-- The previous script is kept in `_old_version/`.
+  starting `FLkey:`. Set `DEBUG_MIDI = True` in `settings.py` to log unmapped messages, every pad
+  press, and how long the script's updates take.

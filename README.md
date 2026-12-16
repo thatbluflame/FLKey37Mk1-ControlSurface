@@ -52,7 +52,7 @@ every button, pad, pot and light does what its label says.
 
 Edit [settings.py](settings.py) to change auto-arm, scale sync, the drum pad layout, what the pots
 control at startup, sequencer step and note lengths, and more. Each option is explained there.
-To reload after a change, set Control Surface to *None* and then back to *FLKey*.
+After editing any script file, including `settings.py`, **quit and reopen Live**. Switching the Control Surface off and on doesn't reload changed files.
 
 ## Compatibility
 
