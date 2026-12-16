@@ -26,13 +26,15 @@ every button, pad, pot and light does what its label says.
 
 ## Install
 
-1. Download this repository (**Code → Download ZIP**) and unzip it.
-2. **Rename the folder to `FLKey`.** Live can't load a script whose folder name has a dash in it,
-   such as `FLKey37Mk1-ControlSurface-main`.
-3. Put the `FLKey` folder in your User Library's Remote Scripts folder (create `Remote Scripts` if it
-   doesn't exist):
+1. Go to **[Releases](https://github.com/thatbluflame/FLKey37Mk1-ControlSurface/releases/latest)** and
+   download **`FLKey.zip`**. (Not "Source code": that one has the wrong folder name.)
+2. Unzip it. You get a folder called **`FLKey`**. Keep that name.
+3. Move the `FLKey` folder into your User Library's Remote Scripts folder (create `Remote Scripts` if
+   it doesn't exist):
    - Windows: `Documents\Ableton\User Library\Remote Scripts\FLKey`
    - macOS: `Music/Ableton/User Library/Remote Scripts/FLKey`
+
+   Inside `FLKey` you should see `__init__.py` and `flkey.py` directly, not another folder.
 4. Restart Live, then go to **Settings → Link, Tempo & MIDI**:
 
 | Control Surface | Input | Output |
